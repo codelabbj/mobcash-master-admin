@@ -11,10 +11,33 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CopyButton } from "@/components/copy-button"
 import { Button } from "@/components/ui/button"
+import api from "@/lib/axios"
+import { toast } from "react-hot-toast"
 
 export default function UsersPage() {
   const [search, setSearch] = useState("")
   const [isBlock, setIsBlock] = useState<string>("all")
+  const [otpPhone, setOtpPhone] = useState("")
+  const [otpLoading, setOtpLoading] = useState(false)
+  const [pendingOtps, setPendingOtps] = useState<{ phone: string; pending: { purpose: string; otp: string }[] } | null>(null)
+
+  const lookupOtp = async () => {
+    const phone = otpPhone.replace(/\D/g, "")
+    if (phone.length < 8) {
+      toast.error("Numéro invalide")
+      return
+    }
+    setOtpLoading(true)
+    try {
+      const res = await api.get("/auth/phone-otp/pending", { params: { phone } })
+      setPendingOtps({ phone: res.data.phone, pending: res.data.pending || [] })
+    } catch (error: any) {
+      toast.error(error?.response?.data?.details || "Impossible de lire le code")
+      setPendingOtps(null)
+    } finally {
+      setOtpLoading(false)
+    }
+  }
 
   const params = {
     search: search || undefined,
@@ -46,6 +69,46 @@ export default function UsersPage() {
         <h2 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Utilisateurs</h2>
         <p className="text-muted-foreground mt-2">Gérez les utilisateurs normaux</p>
       </div>
+
+      <Card className="border border-border/50 shadow-sm">
+        <CardHeader className="border-b border-border/50 bg-muted/30">
+          <CardTitle className="text-lg font-semibold">Code SMS en attente</CardTitle>
+          <CardDescription className="text-sm">
+            Visible tant que le numéro n&apos;est pas vérifié. Effacé dès que le compte est confirmé.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="pt-6 space-y-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="flex-1 space-y-2">
+              <Label htmlFor="otp-phone">Téléphone</Label>
+              <Input
+                id="otp-phone"
+                placeholder="22370000000"
+                value={otpPhone}
+                onChange={(e) => setOtpPhone(e.target.value)}
+              />
+            </div>
+            <Button onClick={lookupOtp} disabled={otpLoading}>
+              {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Voir le code"}
+            </Button>
+          </div>
+          {pendingOtps && (
+            pendingOtps.pending.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm text-muted-foreground">{pendingOtps.phone}</span>
+                {pendingOtps.pending.map((item) => (
+                  <div key={item.purpose} className="flex items-center gap-2">
+                    <Badge variant="outline" className="font-mono text-sm">{item.otp}</Badge>
+                    <CopyButton value={item.otp} />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">Aucun code en attente pour {pendingOtps.phone}.</p>
+            )
+          )}
+        </CardContent>
+      </Card>
 
       <Card className="border border-border/50 shadow-sm">
         <CardHeader className="border-b border-border/50 bg-muted/30">
