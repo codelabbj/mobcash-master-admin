@@ -6,6 +6,7 @@ import {
   useCreateMobcashTel,
   useUpdateMobcashTel,
   useDeleteMobcashTel,
+  useMobcashTelsEnabled,
   type MobcashTel,
 } from "@/hooks/useMobcashTels"
 import { usePlatforms } from "@/hooks/usePlatforms"
@@ -31,6 +32,21 @@ import {
 
 /** Téléphones Mobcash Cancel : un code par téléphone, lié à une app (1xBet, WinWin.bet…). */
 export default function MobcashTelsPage() {
+  const { data: enabled, isLoading: statusLoading } = useMobcashTelsEnabled()
+  if (statusLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    )
+  }
+  if (!enabled) {
+    return <div className="py-12 text-center text-muted-foreground">Téléphones Mobcash non activés sur ce serveur.</div>
+  }
+  return <MobcashTelsContent />
+}
+
+function MobcashTelsContent() {
   const { data: tels, isLoading } = useMobcashTels()
   const { data: platforms } = usePlatforms({})
   const createTel = useCreateMobcashTel()

@@ -22,6 +22,22 @@ export type MobcashTelInput = { app: string; label?: string; is_active?: boolean
 
 const KEY = ["mobcash-tels"]
 
+/** Le backend a-t-il activé le Code Mobcash (MOBCASH_TEL_ENABLED dans son .env) ? Faux si la route n'existe pas. */
+export function useMobcashTelsEnabled() {
+  return useQuery({
+    queryKey: ["mobcash-tels-status"],
+    queryFn: async () => {
+      try {
+        return (await api.get<{ enabled: boolean }>("/mobcash/mobcash-tels/status")).data.enabled === true
+      } catch {
+        return false
+      }
+    },
+    staleTime: 5 * 60_000,
+    retry: false,
+  })
+}
+
 export function useMobcashTels() {
   return useQuery({
     queryKey: KEY,

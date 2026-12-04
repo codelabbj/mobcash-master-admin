@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { navItems } from "@/lib/navigation"
 import { CONFIG } from "@/lib/config"
+import { useMobcashTelsEnabled } from "@/hooks/useMobcashTels"
 
 interface DashboardNavProps {
   onNavigate?: () => void
@@ -12,9 +13,13 @@ interface DashboardNavProps {
 
 export function DashboardNav({ onNavigate }: DashboardNavProps = {}) {
   const pathname = usePathname()
+  const { data: mobcashTelsEnabled } = useMobcashTelsEnabled()
+  const backendFeatures = { MOBCASH_TELS: mobcashTelsEnabled === true }
 
   // Filter navigation items based on feature flags
   const enabledNavItems = navItems.filter(item => {
+    // Activé côté backend (.env du serveur), pas par le build
+    if (item.backendFeature && !backendFeatures[item.backendFeature]) return false
     // Dashboard is always enabled
     if (item.feature === null) return true
     // Check if feature is enabled in config

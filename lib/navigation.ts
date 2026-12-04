@@ -33,6 +33,8 @@ export interface NavItem {
     label: string
     icon: LucideIcon
     feature: NavFeature
+    /** Affiché seulement si le backend l'active (ex. MOBCASH_TEL_ENABLED=true dans son .env). */
+    backendFeature?: "MOBCASH_TELS"
 }
 
 export const navItems: NavItem[] = [
@@ -53,7 +55,7 @@ export const navItems: NavItem[] = [
     { href: "/dashboard/recharges", label: "Recharges", icon: CreditCard, feature: "RECHARGES" },
     { href: "/dashboard/bot-transactions", label: "Transactions Bot", icon: Bot, feature: "BOT_TRANSACTIONS" },
     { href: "/dashboard/platforms", label: "Plateformes", icon: Layers, feature: "PLATFORMS" },
-    { href: "/dashboard/mobcash-tels", label: "Téléphones Mobcash", icon: Smartphone, feature: "MOBCASH_TELS" },
+    { href: "/dashboard/mobcash-tels", label: "Téléphones Mobcash", icon: Smartphone, feature: null, backendFeature: "MOBCASH_TELS" },
     { href: "/dashboard/deposits", label: "Caisses", icon: Wallet, feature: "DEPOSITS" },
     { href: "/dashboard/my-solde", label: "My Solde", icon: PiggyBank, feature: "MY_SOLDE" },
     { href: "/dashboard/predictions", label: "Pronostics", icon: Target, feature: "PREDICTIONS" },
